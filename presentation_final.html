@@ -101,9 +101,7 @@
     <div class="reveal">
       <div class="slides">
         <!-- Slide 1: Title -->
-        <section
-          class="h-full flex flex-col justify-center items-center text-center"
-        >
+        <section class="flex-col justify-center items-center text-center">
           <div class="glass-card p-12 neon-border animate-pulse">
             <h1 class="text-6xl font-bold mb-4 neon-text tracking-widest">
               MNIST Classifier
@@ -122,7 +120,7 @@
             </div>
           </div>
           <div class="mt-12 text-gray-500 font-mono text-sm">
-            <p>Presenter: [Your Name] | November 29, 2025</p>
+            <p>Presenter: Mohamed Fouad | November 29, 2025</p>
           </div>
         </section>
 
@@ -599,12 +597,12 @@ print(f"Mean: {np.mean(scores)}")
               </div>
             </div>
             <div class="glass-card p-5 text-left">
-              <h4 class="text-red-400 font-bold mb-2">⚠️ Low Accuracy</h4>
+              <h4 class="text-red-400 font-bold mb-2">⚠️ Overfitting Risk</h4>
               <p class="text-xs text-gray-300">
-                Initial runs stuck at 10% (random guessing).
+                Potential for model to memorize training data.
               </p>
               <div class="mt-2 text-green-400 text-xs font-bold">
-                → Added Normalization
+                → Monitored Val Loss
               </div>
             </div>
             <div class="glass-card p-5 text-left">
