@@ -211,8 +211,8 @@ def save_model_artifacts(model: Sequential, test_loss: float, test_acc: float,
                          cv_scores: list[float]) -> None:
     """Persist trained model, weights, and metadata."""
 
-    model.save(OUTPUT_DIR / "mnist_mlp_model.h5")
-    model.save_weights(OUTPUT_DIR / "mnist_mlp_weights.h5")
+    model.save(OUTPUT_DIR / "mnist_mlp_model.keras")
+    model.save_weights(OUTPUT_DIR / "mnist_mlp_weights.weights.h5")
 
     metadata = {
         "architecture": "MLP",
@@ -302,7 +302,7 @@ def main() -> None:
     print_final_report(test_loss, test_acc, cv_scores)
 
     print("Reloading saved model to verify serialization...")
-    reloaded = load_model(OUTPUT_DIR / "mnist_mlp_model.h5")
+    reloaded = load_model(OUTPUT_DIR / "mnist_mlp_model.keras")
     reloaded_loss, reloaded_acc = reloaded.evaluate(X_test_proc, y_test_proc, verbose=0)
     print(f"Reloaded model accuracy: {reloaded_acc * 100:.2f}% | loss: {reloaded_loss:.4f}")
 
