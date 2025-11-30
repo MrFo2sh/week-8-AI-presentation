@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MNIST MLP Project – Interactive Slides</title>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/reveal.js@5/dist/reveal.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/reveal.js@5/dist/theme/black.css"
+      id="theme"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/highlight.js@11/styles/atom-one-dark.css"
+    />
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+
+      :root {
+        --accent-1: linear-gradient(135deg, #5c6cff 0%, #c47dff 100%);
+        --accent-2: linear-gradient(135deg, #00b7ff 0%, #0061ff 100%);
+        --accent-3: linear-gradient(135deg, #ff8c68 0%, #ff4fad 100%);
+        --accent-4: linear-gradient(135deg, #00c9a7 0%, #92fe9d 100%);
+        --accent-5: linear-gradient(135deg, #ffcf71 0%, #2376dd 100%);
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #0b0f1a;
+        color: #f4f7ff;
+      }
+
+      .reveal {
+        font-size: clamp(18px, 2vw, 26px);
+      }
+
+      .reveal .slides section {
+        border-radius: 24px;
+        padding: 40px 60px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      .reveal .slides section h1,
+      .reveal .slides section h2,
+      .reveal .slides section h3,
+      .reveal .slides section h4 {
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: 0.02em;
+      }
+
+      .reveal .slides section pre code {
+        font-size: 0.8em;
+        line-height: 1.35;
+        border-radius: 14px;
+        padding: 16px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(10, 14, 25, 0.75);
+      }
+
+      .reveal .slides section table {
+        font-size: 0.85em;
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+        border-radius: 16px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+      }
+
+      .reveal .slides section table thead th {
+        background: rgba(12, 18, 34, 0.85);
+        font-weight: 600;
+      }
+
+      .reveal .slides section table tbody tr:nth-child(odd) {
+        background: rgba(15, 20, 35, 0.75);
+      }
+
+      .reveal .slides section table tbody tr:nth-child(even) {
+        background: rgba(20, 25, 40, 0.9);
+      }
+
+      .reveal .slides section ul,
+      .reveal .slides section ol {
+        gap: 0.3em;
+      }
+
+      .reveal .slide-number {
+        background: rgba(0, 0, 0, 0.55);
+        border-radius: 999px;
+        padding: 10px 18px;
+      }
+
+      .reveal .progress {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .reveal .progress span {
+        background: linear-gradient(90deg, #5c6cff, #ff4fad);
+        box-shadow: 0 0 18px rgba(140, 122, 255, 0.65);
+      }
+
+      .accent-1 {
+        background: var(--accent-1);
+      }
+      .accent-2 {
+        background: var(--accent-2);
+      }
+      .accent-3 {
+        background: var(--accent-3);
+      }
+      .accent-4 {
+        background: var(--accent-4);
+      }
+      .accent-5 {
+        background: var(--accent-5);
+      }
+
+      .accent-1,
+      .accent-2,
+      .accent-3,
+      .accent-4,
+      .accent-5 {
+        color: #ffffff;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.15);
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .glow-box {
+        position: relative;
+        padding: 24px;
+        border-radius: 20px;
+        background: rgba(10, 14, 25, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+          0 25px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      .glow-box::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: inherit;
+        background: linear-gradient(
+          135deg,
+          rgba(92, 108, 255, 0.18),
+          rgba(196, 125, 255, 0.18)
+        );
+        z-index: -1;
+        filter: blur(18px);
+      }
+
+      .reveal section .two-col {
+        display: grid;
+        gap: 2.4rem;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+
+      .reveal .slides blockquote {
+        border-left: 6px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.06);
+        padding: 18px 26px;
+        border-radius: 18px;
+        font-size: 0.9em;
+      }
+
+      .reveal .roll span:after {
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .reveal .slides section {
+          padding: 30px 24px;
+        }
+
+        .reveal {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section
+          data-markdown="presentation.md"
+          data-separator="^---$"
+          data-separator-notes="^Note:"
+        ></section>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/reveal.js@5/dist/reveal.js"></script>
+    <script src="https://unpkg.com/reveal.js@5/plugin/markdown/markdown.js"></script>
+    <script src="https://unpkg.com/reveal.js@5/plugin/highlight/highlight.js"></script>
+    <script src="https://unpkg.com/reveal.js@5/plugin/notes/notes.js"></script>
+
+    <script>
+      const Reveal = window.Reveal;
+      const revealConfig = {
+        hash: true,
+        transition: "slide",
+        backgroundTransition: "fade",
+        slideNumber: "c/t",
+        progress: true,
+        controls: true,
+        controlsLayout: "edges",
+        controlsTutorial: false,
+        center: true,
+        width: 1280,
+        height: 720,
+        margin: 0.06,
+        plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
+        markdown: {
+          smartypants: true,
+          gfm: true,
+        },
+        highlight: {
+          highlightOnLoad: true,
+        },
+      };
+
+      Reveal.initialize(revealConfig).then(() => {
+        const gradients = [
+          "accent-1",
+          "accent-2",
+          "accent-3",
+          "accent-4",
+          "accent-5",
+        ];
+        const slides = Array.from(
+          document.querySelectorAll(".reveal .slides section")
+        );
+
+        slides.forEach((slide, index) => {
+          const gradientClass = gradients[index % gradients.length];
+          slide.classList.add(gradientClass);
+        });
+
+        const firstSlide = slides[0];
+        if (firstSlide) {
+          const badge = document.createElement("div");
+          badge.className = "badge";
+          badge.textContent = "Interactive Web Deck";
+          firstSlide.prepend(badge);
+        }
+      });
+    </script>
+  </body>
+</html>

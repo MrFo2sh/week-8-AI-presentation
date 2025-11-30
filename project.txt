@@ -1,0 +1,163 @@
+Project: Building an Image Classifier for Handwritten Digits Using MLP with Keras and
+TensorFlow
+This project serves as a capstone for AI deep-learning students, demonstrating foundational concepts
+in neural networks, data handling, model training, and evaluation. You'll build a Multi-Layer Perceptron
+(MLP) classifier to recognize handwritten digits (0-9) from the MNIST dataset. MNIST is a classic
+benchmark dataset consisting of 28x28 grayscale images, with 60,000 training examples and 10,000
+test examples.
+The project uses:
+Jupyter Notebook: For interactive coding and visualization.
+Keras: A high-level API to define and train the model.
+TensorFlow: As the backend for Keras (Keras is now integrated into TensorFlow as tf.keras ).
+MLP Architecture: A feedforward neural network with multiple hidden layers, suitable for this
+flattened image classification task.
+You'll implement the model from scratch, train it, and perform cross-validation for robust evaluation.
+Prerequisites: Basic Python knowledge, familiarity with NumPy, and an understanding of neural network
+basics (e.g., activation functions, loss, optimizers).
+Step 1: Set Up Your Environment
+1. Install necessary libraries if not already available. In your terminal or Jupyter cell, run:
+(Note: TensorFlow includes Keras as tf.keras .)
+2. Launch Jupyter Notebook:
+Run jupyter notebook in your terminal.
+Create a new notebook file (e.g., MNIST_MLP_Classifier.ipynb ).
+3. Import required modules at the top of your notebook:
+text
+!pip install tensorflow numpy matplotlib scikit-learn
+python
+import tensorflow as tf
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Flatten
+from tensorflow.keras.utils import to_categorical
+import numpy as np
+Step 2: Load and Preprocess the MNIST Dataset
+1. Load the dataset:
+X_train and X_test are image arrays (shape: (samples, 28, 28)).
+y_train and y_test are label arrays (0-9).
+2. Visualize a sample to understand the data:
+3. Preprocess the data:
+Normalize pixel values (0-255) to 0-1 for better convergence:
+Flatten the 28x28 images into 1D vectors (784 features) for MLP input:
+import matplotlib.pyplot as plt
+from sklearn.model_selection import KFold
+python
+(X_train, y_train), (X_test, y_test) = mnist.load_data()
+python
+plt.imshow(X_train[0], cmap='gray')
+plt.title(f'Label: {y_train[0]}')
+plt.show()
+python
+X_train = X_train.astype('float32') / 255.0
+X_test = X_test.astype('float32') / 255.0
+python
+X_train = X_train.reshape((X_train.shape[0], -1))
+One-hot encode labels (e.g., 5 becomes [0,0,0,0,0,1,0,0,0,0]):
+Step 3: Build the MLP Model
+1. Define the model architecture using Keras' Sequential API:
+Input layer: 784 neurons (flattened image).
+Hidden layers: Two dense layers with ReLU activation (e.g., 128 and 64 neurons).
+Output layer: 10 neurons with softmax for multi-class classification.
+This creates a simple MLP. You can experiment with more layers or neurons.
+2. Compile the model:
+Loss: Categorical cross-entropy for multi-class.
+Optimizer: Adam (adaptive learning rate).
+Metrics: Accuracy for evaluation.
+X_test = X_test.reshape((X_test.shape[0], -1))
+python
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+python
+def build_model():
+model = Sequential([
+Dense(128, activation='relu', input_shape=(784,)), # Hidden layer 1
+Dense(64, activation='relu'), # Hidden layer 2
+Dense(10, activation='softmax') # Output layer
+])
+return model
+python
+model = build_model()
+3. View the model summary:
+This shows layers, parameters, and shapes—useful for debugging.
+Step 4: Train the Model (Initial Training)
+1. Train on the full training set:
+epochs=10 : Train for 10 passes over the data.
+batch_size=32 : Process 32 samples per update.
+validation_split=0.2 : Use 20% of training data for validation.
+history stores training metrics for plotting.
+2. Plot training history to check for overfitting:
+Look for convergence; if validation accuracy plateaus or drops, consider early stopping or
+regularization.
+3. Evaluate on test set:
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy
+python
+model.summary()
+python
+history = model.fit(X_train, y_train, epochs=10, batch_size=32, validation_split=0.
+python
+plt.plot(history.history['accuracy'], label='Train Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.show()
+Expect ~97-98% accuracy on MNIST with this setup.
+Step 5: Perform Cross-Validation Testing
+To ensure the model's robustness and avoid overfitting to a single split, use k-fold cross-validation. This
+splits the data into k folds, trains on k-1, and validates on the remaining fold, repeating k times.
+1. Combine train and test sets for full cross-validation (optional; or use just train set):
+2. Set up k-fold (e.g., 5 folds):
+3. Train and evaluate in a loop:
+python
+test_loss, test_acc = model.evaluate(X_test, y_test)
+print(f'Test Accuracy: {test_acc:.4f}')
+python
+X = np.concatenate((X_train, X_test), axis=0)
+y = np.concatenate((y_train, y_test), axis=0)
+python
+kfold = KFold(n_splits=5, shuffle=True, random_state=42)
+cv_accuracies = []
+python
+for train_idx, val_idx in kfold.split(X):
+# Split data
+X_cv_train, X_cv_val = X[train_idx], X[val_idx]
+y_cv_train, y_cv_val = y[train_idx], y[val_idx]
+# Build and compile a new model for each fold
+model = build_model()
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accu
+# Train
+model.fit(X_cv_train, y_cv_train, epochs=10, batch_size=32, verbose=0)
+4. Compute average performance:
+This gives a reliable estimate. Low standard deviation indicates consistency.
+Step 6: Make Predictions and Analyze Errors
+1. Predict on test samples:
+2. Visualize misclassifications:
+Analyze why errors occur (e.g., ambiguous handwriting).
+# Evaluate
+_, acc = model.evaluate(X_cv_val, y_cv_val, verbose=0)
+cv_accuracies.append(acc)
+print(f'Fold Accuracy: {acc:.4f}')
+python
+avg_acc = np.mean(cv_accuracies)
+std_acc = np.std(cv_accuracies)
+print(f'Average CV Accuracy: {avg_acc:.4f} (±{std_acc:.4f})')
+python
+predictions = model.predict(X_test)
+predicted_labels = np.argmax(predictions, axis=1)
+true_labels = np.argmax(y_test, axis=1)
+python
+errors = np.where(predicted_labels != true_labels)[0]
+if len(errors) > 0:
+idx = errors[0]
+plt.imshow(X_test[idx].reshape(28, 28), cmap='gray')
+plt.title(f'True: {true_labels[idx]}, Predicted: {predicted_labels[idx]}')
+plt.show()
+Step 7: Extensions and Improvements (For Advanced Students)
+Add dropout layers to prevent overfitting: Dense(128, activation='relu'), Dropout(0.2) .
+Experiment with hyperparameters (e.g., learning rate, layers) using Keras Tuner.
+Compare with CNNs to see why convolutions outperform MLP on images.
+Deploy the model: Save with model.save('mnist_mlp.h5') and load for inference.
+Ethical considerations: Discuss biases in handwriting recognition (e.g., cultural digit styles).
+Project Deliverables
+Jupyter Notebook with code, explanations, plots, and results.
+Report: Summarize architecture, training process, CV results, and insights (e.g., 2-3 pages).
+Presentation: Demo the notebook and discuss challenges.
