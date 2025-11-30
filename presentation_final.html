@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>MNIST Classification - Deep Learning Project</title>
+
+    <!-- Reveal.js -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/theme/black.css"
+      id="theme"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/highlight/monokai.css"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;500;700&family=Inter:wght@300;400;600&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "neon-cyan": "#00f3ff",
+              "neon-purple": "#bc13fe",
+              "deep-bg": "#0a0a12",
+              glass: "rgba(255, 255, 255, 0.05)",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              heading: ["Rajdhani", "sans-serif"],
+              mono: ["Fira Code", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Override Reveal.js defaults to play nice with Tailwind */
+      .reveal {
+        font-family: "Inter", sans-serif;
+        background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+      }
+      .reveal h1,
+      .reveal h2,
+      .reveal h3,
+      .reveal h4 {
+        font-family: "Rajdhani", sans-serif;
+        text-transform: uppercase;
+      }
+      .reveal pre {
+        width: 100%;
+        box-shadow: none;
+        margin: 0;
+      }
+      .reveal pre code {
+        max-height: 400px;
+        border-radius: 0.5rem;
+        font-size: 0.9em;
+        line-height: 1.4;
+      }
+
+      /* Custom Utilities */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1rem;
+      }
+      .neon-text {
+        background: linear-gradient(90deg, #00f3ff, #bc13fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+      }
+      .neon-border {
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        border: 1px solid rgba(0, 243, 255, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!-- Slide 1: Title -->
+        <section
+          class="h-full flex flex-col justify-center items-center text-center"
+        >
+          <div class="glass-card p-12 neon-border animate-pulse">
+            <h1 class="text-6xl font-bold mb-4 neon-text tracking-widest">
+              MNIST Classifier
+            </h1>
+            <h3 class="text-2xl text-gray-300 mb-8">
+              Handwritten Digit Recognition with MLP
+            </h3>
+            <div
+              class="flex justify-center space-x-8 text-sm text-neon-cyan font-mono"
+            >
+              <span>TensorFlow 2.x</span>
+              <span>•</span>
+              <span>Keras</span>
+              <span>•</span>
+              <span>97.90% Accuracy</span>
+            </div>
+          </div>
+          <div class="mt-12 text-gray-500 font-mono text-sm">
+            <p>Presenter: [Your Name] | November 29, 2025</p>
+          </div>
+        </section>
+
+        <!-- Slide 2: Agenda -->
+        <section>
+          <h2
+            class="text-4xl font-bold mb-12 text-left border-b border-gray-700 pb-4"
+          >
+            <span class="text-neon-purple">01.</span> Agenda
+          </h2>
+          <div class="grid grid-cols-2 gap-8">
+            <div class="space-y-4 text-left text-xl">
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">01</span> Project Overview
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">02</span> Tech Stack
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">03</span> Data & Preprocessing
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">04</span> Architecture
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">05</span> Training
+              </div>
+            </div>
+            <div class="space-y-4 text-left text-xl">
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">06</span> Cross-Validation
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">07</span> Results
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">08</span> Challenges
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">09</span> Future Work
+              </div>
+              <div
+                class="flex items-center p-4 glass-card hover:bg-white/5 transition"
+              >
+                <span class="text-neon-cyan mr-4">10</span> Q&A
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 3: Overview -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">02.</span> Project Overview
+          </h2>
+          <div class="grid grid-cols-3 gap-6">
+            <div class="glass-card p-6 text-left h-full">
+              <div class="text-neon-cyan text-4xl mb-4">🎯</div>
+              <h3 class="text-xl font-bold mb-2">Objective</h3>
+              <p class="text-sm text-gray-300">
+                Build a Multi-Layer Perceptron (MLP) to classify 28x28 grayscale
+                handwritten digits (0-9).
+              </p>
+            </div>
+            <div class="glass-card p-6 text-left h-full">
+              <div class="text-neon-cyan text-4xl mb-4">💾</div>
+              <h3 class="text-xl font-bold mb-2">Dataset</h3>
+              <p class="text-sm text-gray-300">
+                MNIST Benchmark<br />60k Training samples<br />10k Test samples
+              </p>
+            </div>
+            <div class="glass-card p-6 text-left h-full">
+              <div class="text-neon-cyan text-4xl mb-4">🚀</div>
+              <h3 class="text-xl font-bold mb-2">Impact</h3>
+              <p class="text-sm text-gray-300">
+                Foundation for OCR, banking automation, and postal sorting
+                systems.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4: Tech Stack -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">03.</span> Tech Stack
+          </h2>
+          <div class="grid grid-cols-4 gap-4">
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">Python 3.12</h4>
+              <p class="text-xs text-gray-400 mt-2">Core Language</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">TensorFlow</h4>
+              <p class="text-xs text-gray-400 mt-2">Deep Learning</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">Keras</h4>
+              <p class="text-xs text-gray-400 mt-2">High-Level API</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">NumPy</h4>
+              <p class="text-xs text-gray-400 mt-2">Matrix Ops</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">Matplotlib</h4>
+              <p class="text-xs text-gray-400 mt-2">Visualization</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">Scikit-Learn</h4>
+              <p class="text-xs text-gray-400 mt-2">Validation</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">Jupyter</h4>
+              <p class="text-xs text-gray-400 mt-2">IDE</p>
+            </div>
+            <div
+              class="glass-card p-4 flex flex-col items-center justify-center hover:scale-105 transition duration-300"
+            >
+              <h4 class="font-bold text-neon-cyan">Pip</h4>
+              <p class="text-xs text-gray-400 mt-2">Package Mgr</p>
+            </div>
+          </div>
+          <div class="mt-8 glass-card p-4">
+            <code class="text-sm text-neon-purple"
+              >$ pip install tensorflow numpy matplotlib scikit-learn</code
+            >
+          </div>
+        </section>
+
+        <!-- Slide 5: Data Loading -->
+        <section>
+          <h2 class="text-4xl font-bold mb-6 text-left">
+            <span class="text-neon-purple">04.</span> Data Loading
+          </h2>
+          <div class="grid grid-cols-2 gap-8 items-center">
+            <div class="text-left">
+              <pre><code class="python" data-trim>
+from tensorflow.keras.datasets import mnist
+
+(X_train, y_train), (X_test, y_test) = \
+    mnist.load_data()
+                        </code></pre>
+              <div class="mt-6 space-y-2">
+                <div class="flex justify-between border-b border-gray-700 pb-1">
+                  <span>Train Images</span>
+                  <span class="font-mono text-neon-cyan">(60000, 28, 28)</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-700 pb-1">
+                  <span>Test Images</span>
+                  <span class="font-mono text-neon-cyan">(10000, 28, 28)</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-700 pb-1">
+                  <span>Pixel Range</span>
+                  <span class="font-mono text-neon-cyan"
+                    >0 (Black) - 255 (White)</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 flex items-center justify-center h-64 bg-black"
+            >
+              <!-- CSS Representation of a digit -->
+              <div class="grid grid-cols-5 gap-1 w-32 h-32">
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-white"></div>
+                <div class="bg-white"></div>
+                <div class="bg-white"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-white"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-white"></div>
+                <div class="bg-white"></div>
+                <div class="bg-white"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-white"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-white"></div>
+                <div class="bg-white"></div>
+                <div class="bg-white"></div>
+                <div class="bg-gray-900"></div>
+                <div class="bg-gray-900"></div>
+              </div>
+              <p class="absolute bottom-4 text-xs text-gray-500">
+                Conceptual 5x5 Grid
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Preprocessing -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">05.</span> Preprocessing Pipeline
+          </h2>
+          <div class="flex justify-between space-x-4">
+            <div
+              class="glass-card p-6 flex-1 text-left relative overflow-hidden group"
+            >
+              <div
+                class="absolute top-0 right-0 p-2 text-6xl text-white/5 font-bold group-hover:text-neon-cyan/10 transition"
+              >
+                1
+              </div>
+              <h3 class="text-lg font-bold text-neon-cyan mb-2">Normalize</h3>
+              <code class="text-xs block mb-2 bg-black/50 p-2 rounded"
+                >X / 255.0</code
+              >
+              <p class="text-xs text-gray-400">
+                Scale pixels to [0, 1] range for stable gradient descent.
+              </p>
+            </div>
+            <div
+              class="glass-card p-6 flex-1 text-left relative overflow-hidden group"
+            >
+              <div
+                class="absolute top-0 right-0 p-2 text-6xl text-white/5 font-bold group-hover:text-neon-cyan/10 transition"
+              >
+                2
+              </div>
+              <h3 class="text-lg font-bold text-neon-cyan mb-2">Flatten</h3>
+              <code class="text-xs block mb-2 bg-black/50 p-2 rounded"
+                >.reshape(-1, 784)</code
+              >
+              <p class="text-xs text-gray-400">
+                Convert 2D images to 1D vectors for Dense layers.
+              </p>
+            </div>
+            <div
+              class="glass-card p-6 flex-1 text-left relative overflow-hidden group"
+            >
+              <div
+                class="absolute top-0 right-0 p-2 text-6xl text-white/5 font-bold group-hover:text-neon-cyan/10 transition"
+              >
+                3
+              </div>
+              <h3 class="text-lg font-bold text-neon-cyan mb-2">One-Hot</h3>
+              <code class="text-xs block mb-2 bg-black/50 p-2 rounded"
+                >to_categorical(y)</code
+              >
+              <p class="text-xs text-gray-400">
+                Convert labels (5) to vectors ([0,0,0,0,0,1...]).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 7: Architecture -->
+        <section>
+          <h2 class="text-4xl font-bold mb-6 text-left">
+            <span class="text-neon-purple">06.</span> Model Architecture
+          </h2>
+          <div class="grid grid-cols-2 gap-8">
+            <div class="text-left space-y-4">
+              <div class="glass-card p-4 border-l-4 border-neon-cyan">
+                <h4 class="font-bold">Input Layer</h4>
+                <p class="text-sm text-gray-400">784 Neurons (Features)</p>
+              </div>
+              <div class="flex justify-center text-gray-600">↓</div>
+              <div class="glass-card p-4 border-l-4 border-neon-purple">
+                <h4 class="font-bold">Hidden Layer 1</h4>
+                <p class="text-sm text-gray-400">128 Neurons • ReLU</p>
+              </div>
+              <div class="flex justify-center text-gray-600">↓</div>
+              <div class="glass-card p-4 border-l-4 border-neon-purple">
+                <h4 class="font-bold">Hidden Layer 2</h4>
+                <p class="text-sm text-gray-400">64 Neurons • ReLU</p>
+              </div>
+              <div class="flex justify-center text-gray-600">↓</div>
+              <div class="glass-card p-4 border-l-4 border-green-500">
+                <h4 class="font-bold">Output Layer</h4>
+                <p class="text-sm text-gray-400">10 Neurons • Softmax</p>
+              </div>
+            </div>
+            <div class="flex flex-col justify-center">
+              <pre><code class="python" data-trim>
+model = Sequential([
+    Dense(128, activation='relu', 
+          input_shape=(784,)),
+    Dense(64, activation='relu'),
+    Dense(10, activation='softmax')
+])
+                        </code></pre>
+              <div class="mt-4 glass-card p-4 text-center">
+                <p class="text-sm text-gray-400">Total Parameters</p>
+                <p class="text-3xl font-bold text-neon-cyan">109,386</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 8: Training -->
+        <section>
+          <h2 class="text-4xl font-bold mb-6 text-left">
+            <span class="text-neon-purple">07.</span> Training Process
+          </h2>
+          <div class="grid grid-cols-1 gap-6">
+            <pre><code class="python" data-trim>
+model.compile(
+    optimizer='adam',
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+history = model.fit(
+    X_train, y_train,
+    epochs=8,
+    batch_size=32,
+    validation_split=0.2
+)
+                    </code></pre>
+            <div class="grid grid-cols-4 gap-4 text-center">
+              <div class="glass-card p-3">
+                <div class="text-xs text-gray-400">Optimizer</div>
+                <div class="font-bold text-neon-cyan">Adam</div>
+              </div>
+              <div class="glass-card p-3">
+                <div class="text-xs text-gray-400">Loss</div>
+                <div class="font-bold text-neon-cyan">CrossEntropy</div>
+              </div>
+              <div class="glass-card p-3">
+                <div class="text-xs text-gray-400">Epochs</div>
+                <div class="font-bold text-neon-cyan">8</div>
+              </div>
+              <div class="glass-card p-3">
+                <div class="text-xs text-gray-400">Batch</div>
+                <div class="font-bold text-neon-cyan">32</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 9: Results -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">08.</span> Results & Analysis
+          </h2>
+          <div class="grid grid-cols-2 gap-8">
+            <div
+              class="glass-card p-8 flex flex-col justify-center items-center neon-border"
+            >
+              <h3 class="text-gray-400 uppercase tracking-widest text-sm mb-2">
+                Test Accuracy
+              </h3>
+              <div class="text-6xl font-bold text-neon-cyan mb-2">97.90%</div>
+              <div class="text-sm text-green-400">High Confidence</div>
+            </div>
+            <div
+              class="glass-card p-8 flex flex-col justify-center items-center"
+            >
+              <h3 class="text-gray-400 uppercase tracking-widest text-sm mb-2">
+                Test Loss
+              </h3>
+              <div class="text-6xl font-bold text-neon-purple mb-2">0.078</div>
+              <div class="text-sm text-gray-400">Low Error Rate</div>
+            </div>
+          </div>
+          <div class="mt-8 text-left">
+            <h4 class="text-xl font-bold mb-2">Observations</h4>
+            <ul class="list-disc list-inside text-sm text-gray-300 space-y-2">
+              <li>Model converges rapidly (within 8 epochs).</li>
+              <li>
+                No significant overfitting observed (Validation acc ≈ Train
+                acc).
+              </li>
+              <li>Correctly classifies ~9,800 out of 10,000 test images.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Slide 10: Cross Validation -->
+        <section>
+          <h2 class="text-4xl font-bold mb-6 text-left">
+            <span class="text-neon-purple">09.</span> Cross-Validation
+          </h2>
+          <div class="grid grid-cols-2 gap-8">
+            <div class="text-left">
+              <p class="mb-4 text-sm">
+                To ensure robustness, we used 3-Fold Cross-Validation.
+              </p>
+              <pre><code class="python" data-trim>
+kfold = KFold(n_splits=3, shuffle=True)
+# ... training loop ...
+print(f"Mean: {np.mean(scores)}")
+                        </code></pre>
+            </div>
+            <div class="space-y-4">
+              <div class="glass-card p-4 flex justify-between items-center">
+                <span>Fold 1</span>
+                <span class="font-mono text-neon-cyan">97.33%</span>
+              </div>
+              <div class="glass-card p-4 flex justify-between items-center">
+                <span>Fold 2</span>
+                <span class="font-mono text-neon-cyan">97.45%</span>
+              </div>
+              <div class="glass-card p-4 flex justify-between items-center">
+                <span>Fold 3</span>
+                <span class="font-mono text-neon-cyan">97.06%</span>
+              </div>
+              <div
+                class="glass-card p-4 flex justify-between items-center border-t border-neon-purple"
+              >
+                <span class="font-bold">Average</span>
+                <span class="font-mono font-bold text-neon-purple"
+                  >97.28% (±0.16%)</span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 11: Challenges -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">10.</span> Challenges & Solutions
+          </h2>
+          <div class="grid grid-cols-2 gap-6">
+            <div class="glass-card p-5 text-left">
+              <h4 class="text-red-400 font-bold mb-2">⚠️ Incomplete Docs</h4>
+              <p class="text-xs text-gray-300">
+                Original code had missing imports and truncated parameters.
+              </p>
+              <div class="mt-2 text-green-400 text-xs font-bold">
+                → Fixed & Documented
+              </div>
+            </div>
+            <div class="glass-card p-5 text-left">
+              <h4 class="text-red-400 font-bold mb-2">⚠️ Shape Mismatch</h4>
+              <p class="text-xs text-gray-300">
+                Test data wasn't flattened initially, causing errors.
+              </p>
+              <div class="mt-2 text-green-400 text-xs font-bold">
+                → Added Reshape Step
+              </div>
+            </div>
+            <div class="glass-card p-5 text-left">
+              <h4 class="text-red-400 font-bold mb-2">⚠️ Low Accuracy</h4>
+              <p class="text-xs text-gray-300">
+                Initial runs stuck at 10% (random guessing).
+              </p>
+              <div class="mt-2 text-green-400 text-xs font-bold">
+                → Added Normalization
+              </div>
+            </div>
+            <div class="glass-card p-5 text-left">
+              <h4 class="text-red-400 font-bold mb-2">⚠️ CV Logic</h4>
+              <p class="text-xs text-gray-300">
+                Cross-validation loop was missing evaluation.
+              </p>
+              <div class="mt-2 text-green-400 text-xs font-bold">
+                → Implemented Tracking
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 12: Future Work -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">11.</span> Future Improvements
+          </h2>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="glass-card p-4 hover:bg-white/5 transition">
+              <div class="text-3xl mb-2">🧠</div>
+              <h4 class="font-bold text-sm">CNNs</h4>
+              <p class="text-xs text-gray-400 mt-2">
+                Switch to Convolutional Networks for >99% accuracy.
+              </p>
+            </div>
+            <div class="glass-card p-4 hover:bg-white/5 transition">
+              <div class="text-3xl mb-2">🔄</div>
+              <h4 class="font-bold text-sm">Augmentation</h4>
+              <p class="text-xs text-gray-400 mt-2">
+                Rotate/Shift images to improve generalization.
+              </p>
+            </div>
+            <div class="glass-card p-4 hover:bg-white/5 transition">
+              <div class="text-3xl mb-2">📱</div>
+              <h4 class="font-bold text-sm">Deployment</h4>
+              <p class="text-xs text-gray-400 mt-2">
+                Export to TF Lite for mobile apps.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 13: Deliverables -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">12.</span> Deliverables
+          </h2>
+          <div class="space-y-4 text-left max-w-2xl mx-auto">
+            <div
+              class="flex items-center p-4 glass-card border-l-4 border-green-500"
+            >
+              <span class="text-green-400 mr-4 text-xl">✓</span>
+              <div>
+                <h4 class="font-bold">Jupyter Notebook</h4>
+                <p class="text-xs text-gray-400">Complete training pipeline.</p>
+              </div>
+            </div>
+            <div
+              class="flex items-center p-4 glass-card border-l-4 border-green-500"
+            >
+              <span class="text-green-400 mr-4 text-xl">✓</span>
+              <div>
+                <h4 class="font-bold">Documentation (project.md)</h4>
+                <p class="text-xs text-gray-400">
+                  Full technical docs & fixes.
+                </p>
+              </div>
+            </div>
+            <div
+              class="flex items-center p-4 glass-card border-l-4 border-green-500"
+            >
+              <span class="text-green-400 mr-4 text-xl">✓</span>
+              <div>
+                <h4 class="font-bold">Presentation</h4>
+                <p class="text-xs text-gray-400">This interactive web deck.</p>
+              </div>
+            </div>
+            <div
+              class="flex items-center p-4 glass-card border-l-4 border-green-500"
+            >
+              <span class="text-green-400 mr-4 text-xl">✓</span>
+              <div>
+                <h4 class="font-bold">Trained Model</h4>
+                <p class="text-xs text-gray-400">97.90% Accuracy Artifacts.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 14: Technical Specs -->
+        <section>
+          <h2 class="text-4xl font-bold mb-6 text-left">
+            <span class="text-neon-purple">13.</span> Technical Specs
+          </h2>
+          <div class="grid grid-cols-2 gap-6 h-full">
+            <!-- Top Left: Architecture -->
+            <div class="glass-card p-5 text-left">
+              <h4
+                class="text-neon-cyan font-bold mb-3 border-b border-gray-700 pb-2"
+              >
+                Architecture
+              </h4>
+              <ul class="text-xs space-y-2 text-gray-300">
+                <li><strong class="text-white">Input:</strong> 784 (28x28)</li>
+                <li>
+                  <strong class="text-white">Hidden 1:</strong> 128 + ReLU
+                </li>
+                <li><strong class="text-white">Hidden 2:</strong> 64 + ReLU</li>
+                <li>
+                  <strong class="text-white">Output:</strong> 10 + Softmax
+                </li>
+              </ul>
+            </div>
+
+            <!-- Top Right: Parameters -->
+            <div class="glass-card p-5 text-left">
+              <h4
+                class="text-neon-cyan font-bold mb-3 border-b border-gray-700 pb-2"
+              >
+                Parameters
+              </h4>
+              <ul class="text-xs space-y-2 text-gray-300">
+                <li><strong class="text-white">Total:</strong> 109,386</li>
+                <li><strong class="text-white">L1:</strong> 100,480</li>
+                <li><strong class="text-white">L2:</strong> 8,256</li>
+                <li><strong class="text-white">L3:</strong> 650</li>
+              </ul>
+            </div>
+
+            <!-- Bottom Left: Config -->
+            <div class="glass-card p-5 text-left">
+              <h4
+                class="text-neon-cyan font-bold mb-3 border-b border-gray-700 pb-2"
+              >
+                Configuration
+              </h4>
+              <ul class="text-xs space-y-2 text-gray-300">
+                <li>
+                  <strong class="text-white">Optimizer:</strong> Adam (lr=0.001)
+                </li>
+                <li>
+                  <strong class="text-white">Loss:</strong> Cat. Cross-Entropy
+                </li>
+                <li><strong class="text-white">Batch:</strong> 32</li>
+                <li><strong class="text-white">Epochs:</strong> 8</li>
+              </ul>
+            </div>
+
+            <!-- Bottom Right: Performance -->
+            <div class="glass-card p-5 text-left">
+              <h4
+                class="text-neon-cyan font-bold mb-3 border-b border-gray-700 pb-2"
+              >
+                Performance
+              </h4>
+              <ul class="text-xs space-y-2 text-gray-300">
+                <li>
+                  <strong class="text-white">Train Time:</strong> ~2-3 min (CPU)
+                </li>
+                <li><strong class="text-white">Inference:</strong> <1ms/img</li>
+                <li><strong class="text-white">Size:</strong> ~400KB</li>
+                <li><strong class="text-white">Val Split:</strong> 20%</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 16: Thank You -->
+        <section
+          class="h-full flex flex-col justify-center items-center text-center"
+        >
+          <h1 class="text-6xl font-bold mb-8 neon-text">Thank You</h1>
+          <div class="glass-card p-8 neon-border">
+            <p class="text-xl text-gray-300 mb-4">Questions?</p>
+            <p class="text-sm text-gray-500">Project available on GitHub</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/highlight/highlight.js"></script>
+    <script>
+      Reveal.initialize({
+        controls: true,
+        progress: true,
+        center: true,
+        hash: true,
+        width: 1200,
+        height: 900,
+        margin: 0.05,
+        transition: "convex",
+        plugins: [RevealHighlight],
+      });
+    </script>
+  </body>
+</html>
