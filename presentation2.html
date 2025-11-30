@@ -59,17 +59,17 @@
       }
 
       .reveal h1 {
-        font-size: 2.8em;
+        font-size: 2.2em;
         font-weight: 700;
       }
       .reveal h2 {
-        font-size: 2em;
+        font-size: 1.6em;
         font-weight: 500;
         border-bottom: 1px solid rgba(0, 243, 255, 0.3);
         padding-bottom: 10px;
       }
       .reveal h3 {
-        font-size: 1.5em;
+        font-size: 1.2em;
         color: var(--main-color);
         -webkit-text-fill-color: var(--r-main-color);
         text-shadow: none;
@@ -77,8 +77,8 @@
 
       .reveal p,
       .reveal li {
-        font-size: 1.1em;
-        line-height: 1.6;
+        font-size: 0.85em;
+        line-height: 1.4;
         font-weight: 300;
       }
 
@@ -708,39 +708,6 @@ datagen = ImageDataGenerator(
 
 ---
 
-## Slide 17: Project Deliverables Summary (30 seconds)
-
-### What We've Created
-
-✅ **1. Complete Jupyter Notebook**
-
-- Runnable code cells
-- Step-by-step explanations
-- Visualizations and plots
-- All issues fixed and documented
-
-✅ **2. Comprehensive Documentation (project.md)**
-
-- Properly formatted Markdown
-- Before/After code comparisons
-- Detailed explanations of fixes
-- Troubleshooting guide
-
-✅ **3. This Presentation (presentation.md)**
-
-- 10-minute technical presentation
-- Covers all steps and tools
-- Includes challenges and solutions
-- Ready for academic presentation
-
-✅ **4. Trained Model**
-
-- 97-98% test accuracy
-- Validated with cross-validation
-- Ready for deployment or further experimentation
-
----
-
 ## Slide 18: Technical Specifications (30 seconds)
 
 ### Model Details
@@ -791,6 +758,11 @@ datagen = ImageDataGenerator(
         center: true,
         hash: true,
         slideNumber: true,
+        width: 1200,
+        height: 900,
+        margin: 0.05,
+        minScale: 0.2,
+        maxScale: 2.0,
         transition: "convex", // none/fade/slide/convex/concave/zoom
         plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
       });
