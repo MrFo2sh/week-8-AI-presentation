@@ -624,7 +624,7 @@ print(f"Mean: {np.mean(scores)}")
           <h2 class="text-4xl font-bold mb-8 text-left">
             <span class="text-neon-purple">11.</span> Future Improvements
           </h2>
-          <div class="grid grid-cols-3 gap-4">
+          <div class="grid grid-cols-4 gap-4">
             <div class="glass-card p-4 hover:bg-white/5 transition">
               <div class="text-3xl mb-2">🧠</div>
               <h4 class="font-bold text-sm">CNNs</h4>
@@ -640,6 +640,13 @@ print(f"Mean: {np.mean(scores)}")
               </p>
             </div>
             <div class="glass-card p-4 hover:bg-white/5 transition">
+              <div class="text-3xl mb-2">🎛️</div>
+              <h4 class="font-bold text-sm">Tuning</h4>
+              <p class="text-xs text-gray-400 mt-2">
+                Optimize learning rate and batch size.
+              </p>
+            </div>
+            <div class="glass-card p-4 hover:bg-white/5 transition">
               <div class="text-3xl mb-2">📱</div>
               <h4 class="font-bold text-sm">Deployment</h4>
               <p class="text-xs text-gray-400 mt-2">
@@ -649,10 +656,195 @@ print(f"Mean: {np.mean(scores)}")
           </div>
         </section>
 
-        <!-- Slide 13: Deliverables -->
+        <!-- Slide 13: Comparison -->
         <section>
           <h2 class="text-4xl font-bold mb-8 text-left">
-            <span class="text-neon-purple">12.</span> Deliverables
+            <span class="text-neon-purple">12.</span> Model Comparison
+          </h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-700 text-neon-cyan">
+                  <th class="p-4">Approach</th>
+                  <th class="p-4">Complexity</th>
+                  <th class="p-4">Accuracy</th>
+                  <th class="p-4">Pros/Cons</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">
+                <tr class="bg-white/5 border-b border-gray-800">
+                  <td class="p-4 font-bold text-neon-purple">MLP (Ours)</td>
+                  <td class="p-4">Low</td>
+                  <td class="p-4">~98%</td>
+                  <td class="p-4 text-gray-400">
+                    Fast training, but ignores spatial structure.
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-800">
+                  <td class="p-4 font-bold">CNN</td>
+                  <td class="p-4">High</td>
+                  <td class="p-4">>99%</td>
+                  <td class="p-4 text-gray-400">
+                    State-of-the-art for images, computationally expensive.
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-800">
+                  <td class="p-4 font-bold">SVM</td>
+                  <td class="p-4">Medium</td>
+                  <td class="p-4">~96%</td>
+                  <td class="p-4 text-gray-400">
+                    Good for small data, slow on large datasets.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-bold">Random Forest</td>
+                  <td class="p-4">Medium</td>
+                  <td class="p-4">~94%</td>
+                  <td class="p-4 text-gray-400">
+                    Interpretable, but struggles with raw pixel data.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Slide 14: Real World Apps -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">13.</span> Real-World Applications
+          </h2>
+          <div class="grid grid-cols-2 gap-6">
+            <div
+              class="glass-card p-6 text-left hover:border-neon-cyan transition duration-300"
+            >
+              <div class="text-4xl mb-4">📮</div>
+              <h3 class="text-xl font-bold text-white mb-2">
+                Postal Automation
+              </h3>
+              <p class="text-sm text-gray-400">
+                Automatic sorting of mail by reading handwritten zip codes.
+              </p>
+            </div>
+            <div
+              class="glass-card p-6 text-left hover:border-neon-cyan transition duration-300"
+            >
+              <div class="text-4xl mb-4">🏦</div>
+              <h3 class="text-xl font-bold text-white mb-2">Banking</h3>
+              <p class="text-sm text-gray-400">
+                Processing checks by reading handwritten amounts and account
+                numbers.
+              </p>
+            </div>
+            <div
+              class="glass-card p-6 text-left hover:border-neon-cyan transition duration-300"
+            >
+              <div class="text-4xl mb-4">📝</div>
+              <h3 class="text-xl font-bold text-white mb-2">
+                Form Digitization
+              </h3>
+              <p class="text-sm text-gray-400">
+                Converting handwritten medical or tax forms into digital text.
+              </p>
+            </div>
+            <div
+              class="glass-card p-6 text-left hover:border-neon-cyan transition duration-300"
+            >
+              <div class="text-4xl mb-4">📱</div>
+              <h3 class="text-xl font-bold text-white mb-2">Mobile Apps</h3>
+              <p class="text-sm text-gray-400">
+                Real-time translation and Sudoku solvers using camera input.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 15: Ethics -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">14.</span> Ethical Considerations
+          </h2>
+          <div class="flex flex-col space-y-6">
+            <div class="glass-card p-6 text-left border-l-4 border-red-500">
+              <h3 class="text-xl font-bold text-white mb-2">
+                ⚠️ Bias in Training Data
+              </h3>
+              <p class="text-sm text-gray-400">
+                If the training data (MNIST) doesn't represent diverse
+                handwriting styles (e.g., different cultures, ages), the model
+                may fail for specific groups.
+              </p>
+            </div>
+            <div class="glass-card p-6 text-left border-l-4 border-yellow-500">
+              <h3 class="text-xl font-bold text-white mb-2">
+                🛡️ Misclassification Risks
+              </h3>
+              <p class="text-sm text-gray-400">
+                In high-stakes fields like banking or healthcare, a 2% error
+                rate can have serious consequences. Human-in-the-loop systems
+                are often required.
+              </p>
+            </div>
+            <div class="glass-card p-6 text-left border-l-4 border-blue-500">
+              <h3 class="text-xl font-bold text-white mb-2">🔒 Privacy</h3>
+              <p class="text-sm text-gray-400">
+                When collecting new data to retrain models, user privacy must be
+                protected (e.g., not storing sensitive handwritten notes).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 16: Key Learnings -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">15.</span> Key Learning Outcomes
+          </h2>
+          <div class="grid grid-cols-2 gap-8">
+            <div
+              class="glass-card p-8 flex flex-col justify-center items-center text-center"
+            >
+              <div class="text-5xl text-neon-cyan mb-4">🔄</div>
+              <h3 class="text-xl font-bold mb-2">The Pipeline</h3>
+              <p class="text-sm text-gray-400">
+                Mastered the end-to-end flow: Data Prep → Modeling → Evaluation.
+              </p>
+            </div>
+            <div
+              class="glass-card p-8 flex flex-col justify-center items-center text-center"
+            >
+              <div class="text-5xl text-neon-purple mb-4">⚖️</div>
+              <h3 class="text-xl font-bold mb-2">Bias/Variance</h3>
+              <p class="text-sm text-gray-400">
+                Understood the balance between overfitting and underfitting.
+              </p>
+            </div>
+            <div
+              class="glass-card p-8 flex flex-col justify-center items-center text-center"
+            >
+              <div class="text-5xl text-green-400 mb-4">🧹</div>
+              <h3 class="text-xl font-bold mb-2">Preprocessing</h3>
+              <p class="text-sm text-gray-400">
+                Learned that data quality (normalization, shaping) is as
+                important as the model.
+              </p>
+            </div>
+            <div
+              class="glass-card p-8 flex flex-col justify-center items-center text-center"
+            >
+              <div class="text-5xl text-yellow-400 mb-4">🐛</div>
+              <h3 class="text-xl font-bold mb-2">Debugging</h3>
+              <p class="text-sm text-gray-400">
+                Gained experience interpreting loss curves and error messages.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 17: Deliverables -->
+        <section>
+          <h2 class="text-4xl font-bold mb-8 text-left">
+            <span class="text-neon-purple">16.</span> Deliverables
           </h2>
           <div class="space-y-4 text-left max-w-2xl mx-auto">
             <div
@@ -696,10 +888,10 @@ print(f"Mean: {np.mean(scores)}")
           </div>
         </section>
 
-        <!-- Slide 14: Technical Specs -->
+        <!-- Slide 18: Technical Specs -->
         <section>
           <h2 class="text-4xl font-bold mb-6 text-left">
-            <span class="text-neon-purple">13.</span> Technical Specs
+            <span class="text-neon-purple">17.</span> Technical Specs
           </h2>
           <div class="grid grid-cols-2 gap-6 h-full">
             <!-- Top Left: Architecture -->
